@@ -1,0 +1,12 @@
+const T=require('./mktest.js')(__dirname);const {ctx}=T;
+const p=ctx.parse(ctx.SAMPLE_INPUTS[0]);T.eq('five trips',p.rows.length,5);T.eq('header skipped',p.rows[0].d,'Asha');T.eq('bad rows',ctx.parse('h\nx,0,1,1,1,1\ny,10,a,1,1,1').bad,2);
+T.near('Ravi score',ctx.score({km:100,brake:6,accel:4,over:30,phone:10}).score,19,1e-9);T.eq('Ravi top behaviour',ctx.score({km:100,brake:6,accel:4,over:30,phone:10}).top,'phone');
+T.eq('score floors at zero',ctx.score({km:10,brake:50,accel:50,over:500,phone:50}).score,0);T.eq('a perfect trip scores 100',ctx.score({km:50,brake:0,accel:0,over:0,phone:0}).score,100);
+const r=ctx.drivers(p.rows),by=n=>r.find(x=>x.d===n);
+T.eq('Asha trips are combined',[by('Asha').trips,by('Asha').km],[2,200]);T.near('Asha score',by('Asha').score,95.3,1e-9);T.eq('Asha top behaviour',by('Asha').top,'accel');T.eq('Asha good',by('Asha').tier,'Good');
+T.near('Meena score',by('Meena').score,84.7,1e-9);T.eq('Meena good',by('Meena').tier,'Good');T.near('Karan score',by('Karan').score,48.3,1e-9);T.eq('Karan urgent',by('Karan').tier,'Urgent');T.eq('Ravi urgent',by('Ravi').tier,'Urgent');
+T.eq('worst first',r.map(x=>x.d),['Ravi','Karan','Meena','Asha']);
+T.eq('tier edges',[ctx.drivers([{d:'a',km:100,brake:0,accel:0,over:40,phone:0}])[0].tier,ctx.drivers([{d:'a',km:100,brake:0,accel:0,over:80,phone:0}])[0].tier],['Good','Coach']);
+const out=ctx.run(ctx.SAMPLE_INPUTS);T.eq('four stats',out.stats.length,4);T.eq('two urgent',out.stats[1][1],2);T.eq('average',out.stats[3][1],61.8);T.eq('only drivers needing coaching get items',out.items.length,2);T.truthy('phone tip',out.items[0].text.indexOf('Phone use')===0);T.eq('first item is high',out.items[0].sev,'high');
+T.eq('all good',ctx.run(['d,km,b,a,o,p\nx,100,0,0,0,0']).items[0].sev,'ok');T.truthy('empty',ctx.run(['']).error.indexOf('driver')>-1);
+T.done();
